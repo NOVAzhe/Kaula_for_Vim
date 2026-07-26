@@ -58,4 +58,4 @@ NeoBundle 'NOVAzhe/Kaula_for_Vim'
 
 ## 许可
 
-与 (Kaula_for_VSCode)[https://github.com/NOVAzhe/Kaula_for_VScode]类似, 使用 MIT 许可, 详见`LICENSE`。
+与 [Kaula_for_VSCode](https://github.com/NOVAzhe/Kaula_for_VScode)类似, 使用 MIT 许可, 详见`LICENSE`。
