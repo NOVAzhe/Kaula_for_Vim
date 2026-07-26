@@ -12,7 +12,12 @@ Kaula_for_Vim/
 │   └── kaula.vim              # 缩进脚本：GetKaulaIndent()
 ├── syntax/
 │   └── kaula.vim              # 语法高亮：syntax / highlight / fold
-├── docs/                      # 本目录，详细文档
+├── docs/                      # 详细文档
+│   ├── README.md              # 文档索引
+│   ├── 01-features.md         # 功能概览
+│   ├── 02-commands.md         # 命令参考
+│   ├── 03-configuration.md   # 配置项
+│   └── 04-architecture.md     # 架构与开发
 ├── LICENSE                    # MIT 许可
 └── README.md                  # 主入口文档
 ```
@@ -32,16 +37,17 @@ Vim 在 `:filetype plugin indent on` 之后，会按以下顺序处理 Kaula 文
 2. filetype=kaula 触发
    │
    ├──► syntax/kaula.vim
-   │      - 设置 iskeyword+=_
-   │      - 定义 syntax region/match/keyword
+   │      - syntax case match
+   │      - setlocal iskeyword+=_
    │      - 定义 kaulaBlock 折叠区域
+   │      - 定义 syntax region/match/keyword
    │      - highlight link 各语法组
    │      - 设置 b:current_syntax = "kaula"
    │
    └──► indent/kaula.vim
           - 检查 b:did_indent 防重入
           - setlocal indentexpr=GetKaulaIndent()
-          - setlocal indentkeys=...
+          - setlocal indentkeys=0{,0},0),0],!^F,o,O,e,0=else,0=case,0=default
           - 定义 GetKaulaIndent() 函数
 ```
 
@@ -103,22 +109,28 @@ endfunction
 
 ### `syntax/kaula.vim`
 
-- **关键字组**：按用途分为 `kaulaConditional` / `kaulaRepeat` / `kaulaStatement` / `kaulaDeclaration` / `kaulaModifier` / `kaulaSOR` / `kaulaOther`
+- **大小写匹配**：`syntax case match`，大小写敏感
+- **关键词字符**：`setlocal iskeyword+=_`，将下划线纳入关键词字符
+- **折叠**：`kaulaBlock` 是覆盖 `{ ... }` 的 `transparent` 折叠区域
+- **关键字组**：`kaulaConditional` / `kaulaRepeat` / `kaulaStatement` / `kaulaDeclaration` / `kaulaModifier` / `kaulaSOR` / `kaulaOther`
 - **类型组**：`kaulaType`（基础类型）与 `kaulaSupportType`（i8–i64 等定宽整数和 Kaula 类型别名）
 - **内置函数**：`kaulaBuiltin`，链接到 `Function`
-- **属性区域**：`kaulaAttributeRegion` 包裹 `#[...]`，内部含 `kaulaAttribute`、`kaulaAttributeComma`、`kaulaAttributeColon`、`kaulaAttributeDelim`
-- **注释**：`//` 与 `#` 行注释；通过 `#\(\[\)\@!.*$` 排除 `#[...]` 属性
-- **字符串/字符**：含转义字符 `kaulaStringEscape` / `kaulaCharEscape`
-- **数字**：十进制、十六进制 `0x`、八进制 `0o`、二进制 `0b`、浮点
+- **常量**：`kaulaConstant`（`true`、`false`、`null`），链接到 `Constant`
+- **注释**：`kaulaComment`，`//` 与 `#` 行注释；通过 `#\(\[\)\@!.*$` 排除 `#[...]` 属性
+- **字符串/字符**：`kaulaString` / `kaulaChar` 及其转义 `kaulaStringEscape` / `kaulaCharEscape`
+- **数字**：`kaulaNumber`，支持十进制、十六进制 `0x`、八进制 `0o`、二进制 `0b`、浮点
+- **属性区域**：`kaulaAttributeRegion` 包裹 `#[...]`，matchgroup 为 `kaulaAttributeDelim`，内部含 `kaulaAttribute`、`kaulaAttributeComma`、`kaulaAttributeColon`
+- **运算符**：`kaulaOperator`，包括 `==`、`!=`、`=>`、`->`、`::` 等
+- **标点**：`kaulaPunctuation`，包括 `;`、`,`、`:`
 - **导入**：`kaulaImport` 匹配 `import` 后的模块路径，`kaulaModuleAccess` 匹配 `std.xxx` 形式的标准库模块
-- **声明**：`kaulaVarDecl` 识别类型后的变量名，`kaulaExternDecl` 识别 `extern` 声明，`kaulaFunctionDecl` / `kaulaFunctionParams` / `kaulaFunctionCall` 识别函数定义和调用
-- **折叠**：`kaulaBlock` 是覆盖 `{ ... }` 的 `transparent` 折叠区域
+- **声明**：`kaulaVarDecl` 识别类型后的变量名，`kaulaExternDecl` 识别 `extern` 声明
+- **函数**：`kaulaFunctionDecl` 识别函数声明名，`kaulaFunctionParams`（matchgroup 为 `kaulaParens`）为函数参数区域，`kaulaFunctionCall` 识别函数调用名
 
 ### `indent/kaula.vim`
 
 - **入口检查**：`b:did_indent`、`*GetKaulaIndent` 防止重复定义
-- **触发键**：`indentkeys` 配置 `{`、`}`、`)`、`]`、`o`、`O`、`e`、`!^F`、`else`、`case`、`default`
-- **算法**：基于上一非空行的内容判断是否增加缩进，基于当前行首字符判断是否减少缩进
+- **触发键**：`indentkeys` 配置 `0{,0},0),0],!^F,o,O,e,0=else,0=case,0=default`
+- **算法**：基于上一非空行（`prevnonblank`）的内容判断是否增加缩进，基于当前行首字符判断是否减少缩进
 - **单位**：使用 `&sw`（`shiftwidth`）作为缩进步长
 
 ## 开发流程
@@ -137,7 +149,7 @@ endfunction
 git clone https://github.com/NOVAzhe/Kaula_for_Vim ~/.vim/pack/plugins/start/Kaula_for_Vim
 ```
 
-开发期间可用 `:packadd` 直接加载未启用插件，或用 `:source` 重新加载单个脚本：
+开发期间可用 `:source` 重新加载单个脚本：
 
 ```vim
 " 修改 syntax/kaula.vim 后重新加载
@@ -170,7 +182,6 @@ git clone https://github.com/NOVAzhe/Kaula_for_Vim ~/.vim/pack/plugins/start/Kau
 
 " 查看相关选项
 :setlocal indentexpr? indentkeys?
-:setlocal sw? ts? et?
 ```
 
 ## 添加新功能
@@ -194,63 +205,16 @@ syntax keyword kaulaMacro macro_name
 highlight link kaulaMacro Macro
 ```
 
-### 3. 添加 `ftplugin` 目录
+### 3. 添加缩进规则
 
-如果需要绑定按键或缓冲区局部命令，新建 `ftplugin/kaula.vim`：
+在 [indent/kaula.vim](../indent/kaula.vim) 的 `GetKaulaIndent()` 函数中添加新的判断分支：
 
 ```vim
-" ftplugin/kaula.vim
-if exists("b:did_ftplugin")
-    finish
+" 例：上一行以 : 结尾时增加缩进
+if pline =~ ':\s*$'
+    let ind += &sw
 endif
-let b:did_ftplugin = 1
-
-" 缓冲区局部按键映射
-nnoremap <buffer> <F5> :!kaulac %<CR>
-nnoremap <buffer> <F6> :!kaulac % && ./%:r<CR>
-
-" 编译器设置（便于 :make 调用）
-setlocal makeprg=kaulac\ %
-setlocal errorformat=%f:%l:%c:\ %m
 ```
-
-### 4. 添加代码片段
-
-可借助 [vim-vsnip](https://github.com/hrsh7th/vim-vsnip) 或 [UltiSnips](https://github.com/SirVer/ultisnips) 等插件，在 `UltiSnips/kaula.snippets` 或 `vsnip/kaula.json` 中定义代码片段。
-
-### 5. 集成编译器诊断
-
-推荐使用 [ALE](https://github.com/dense-analysis/ale)：
-
-```vim
-" vimrc 中
-let g:ale_linters = {'kaula': ['kaulac']}
-let g:ale_kaula_kaulac_options = '--check'
-```
-
-## 与编译器的集成
-
-Vim 插件本身不直接调用编译器，但提供了与以下工具配合的入口点：
-
-### `kaulac`（编译器）
-- 路径：`kaula/kaula-compiler/cmd/kaulac/kaulac.exe`
-- 用于：
-  - `:make` 编译当前文件（需配置 `makeprg`）
-  - `:!kaulac %` 手动编译
-  - `--check` 选项可配合 ALE 进行静态诊断
-  - `--sourcemap` 选项生成 `.map.json`（用于源码映射）
-
-### `kaulafmt`（格式化工具）
-- 路径：`kaula/kaula-compiler/cmd/kaulafmt/kaulafmt.exe`
-- 用于格式化代码：
-  ```vim
-  " 替换当前缓冲区为格式化结果
-  :%!kaulafmt
-  ```
-- 可通过 `formatprg` 集成 `gq` 操作：
-  ```vim
-  autocmd FileType kaula setlocal formatprg=kaulafmt
-  ```
 
 ## 贡献指南
 
@@ -258,25 +222,18 @@ Vim 插件本身不直接调用编译器，但提供了与以下工具配合的�
 
 新增功能时建议：
 
-1. 修改对应的 `syntax/` / `indent/` / `ftdetect/` / `ftplugin/` 文件
+1. 修改对应的 `syntax/` / `indent/` / `ftdetect/` 文件
 2. 更新本文档的 [01-features.md](01-features.md) 添加功能说明
-3. 如新增按键或命令，更新 [02-commands.md](02-commands.md)
-4. 如新增可配置项，更新 [03-configuration.md](03-configuration.md)
-5. 在根目录 [README.md](../README.md) 简述变更（如有必要）
+3. 如新增自动设置的选项，更新 [02-commands.md](02-commands.md) 和 [03-configuration.md](03-configuration.md)
+4. 在根目录 [README.md](../README.md) 简述变更（如有必要）
 
 ## 发布
 
-Vim 插件无需打包发布流程，提交到 GitHub 后用户即可通过各插件管理器（vim-plug、Vundle、Pathogen、dein.vim、NeoBundle、Vim8 packages）安装：
+Vim 插件无需打包发布流程，提交到 GitHub 后用户即可通过各插件管理器安装。详见 [README.md](../README.md) 的「安装」章节，支持以下方式：
 
-```vim
-" vim-plug
-Plug 'NOVAzhe/Kaula_for_Vim'
-
-" Vundle
-Plugin 'NOVAzhe/Kaula_for_Vim'
-
-" dein.vim
-call dein#add('NOVAzhe/Kaula_for_Vim')
-```
-
-详见 [README.md](../README.md) 的「安装」章节。
+- Vim8 packages
+- Vundle
+- Pathogen
+- vim-plug
+- dein.vim
+- NeoBundle

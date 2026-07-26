@@ -8,7 +8,6 @@ Kaula Vim 插件为 `.kl` 文件提供基础语言支持。所有功能基于 Ka
 
 - 打开或新建 `*.kl` 文件时自动设置 `filetype=kaula`
 - 触发事件：`BufRead`、`BufNewFile`
-- 无需手动 `:set ft=kaula`
 
 ## 2. 语法高亮
 
@@ -18,8 +17,11 @@ Kaula Vim 插件为 `.kl` 文件提供基础语言支持。所有功能基于 Ka
 
 ### 高亮分组
 
+下表列出 `syntax/kaula.vim` 中定义的所有语法组，与代码一一对应：
+
 | 语法组 | 链接到 | 说明 |
 |---|---|---|
+| `kaulaBlock` | （无，transparent） | `{ ... }` 块折叠区域 |
 | `kaulaConditional` | `Conditional` | `if`、`else`、`switch`、`case`、`default`、`match` |
 | `kaulaRepeat` | `Repeat` | `while`、`for` |
 | `kaulaStatement` | `Statement` | `return`、`break`、`continue` |
@@ -28,22 +30,35 @@ Kaula Vim 插件为 `.kl` 文件提供基础语言支持。所有功能基于 Ka
 | `kaulaSOR` | `Special` | `let`、`spawn`、`owned`、`release`、`yield`、`extract` |
 | `kaulaOther` | `Keyword` | `vo`、`spend`、`call`、`task`、`async`、`prefix`、`tree`、`object` |
 | `kaulaType` | `Type` | `int`、`float`、`double`、`bool`、`char`、`string`、`void` |
-| `kaulaSupportType` | `Type` | `i8`–`i64`、`u8`–`u64`、`f32`、`f64`、`KString`、`File`、`bool_t`、`char_t`、`ptr` |
-| `kaulaBuiltin` | `Function` | `println`、`print`、`print_char`、`sizeof`、`alignof`、`offsetof`、`comptime` 等 |
+| `kaulaSupportType` | `Type` | `i8`、`i16`、`i32`、`i64`、`u8`、`u16`、`u32`、`u64`、`f32`、`f64`、`KString`、`File`、`bool_t`、`char_t`、`ptr` |
+| `kaulaBuiltin` | `Function` | `println`、`print`、`print_char`、`print_int`、`print_float`、`print_bool`、`read_char`、`read_int`、`read_float`、`read_bool`、`read_line`、`read_string`、`sizeof`、`alignof`、`offsetof`、`comptime`、`type_name`、`field_count`、`field_name`、`field_type`、`type_kind` |
 | `kaulaConstant` | `Constant` | `true`、`false`、`null` |
 | `kaulaComment` | `Comment` | `//` 行注释与 `#` 行注释（排除 `#[...]` 属性） |
-| `kaulaString` / `kaulaChar` | `String` / `Character` | 字符串与字符字面量，含转义 |
-| `kaulaNumber` | `Number` | 十进制、十六进制、八进制、二进制、浮点 |
-| `kaulaAttribute` | `Label` | `#[sor]`、`#[inline]`、`#[packed]` 等属性名 |
-| `kaulaAttributeDelim` | `Delimiter` | `#[` 与 `]` |
-| `kaulaOperator` | `Operator` | `==`、`!=`、`=>`、`->`、`::`、`<`、`>` 等 |
+| `kaulaString` | `String` | 字符串字面量 `"..."` |
+| `kaulaStringEscape` | `SpecialChar` | 字符串转义字符 `\n`、`\t`、`\r`、`\\`、`\"`、`\0`（contained） |
+| `kaulaChar` | `Character` | 字符字面量 `'...'` |
+| `kaulaCharEscape` | `SpecialChar` | 字符转义字符 `\n`、`\t`、`\r`、`\\`、`\"`、`\'`、`\0`（contained） |
+| `kaulaNumber` | `Number` | 十进制、十六进制 `0x`、八进制 `0o`、二进制 `0b`、浮点 |
+| `kaulaAttributeRegion` | `PreProc` | `#[...]` 属性区域 |
+| `kaulaAttributeDelim` | `Delimiter` | `#[` 与 `]`（matchgroup） |
+| `kaulaAttribute` | `Label` | 属性名（contained）：`sor`、`inline`、`no_kmm`、`prefix`、`tree`、`root`、`prefix_tree`、`naked`、`section`、`weak`、`deprecated`、`asm`、`packed`、`aligned`、`volatile`、`test`、`volatile_load`、`volatile_store`、`atomic_load`、`atomic_store`、`atomic_cas`、`atomic_faa`、`fence` |
+| `kaulaAttributeComma` | `Delimiter` | 属性中的 `,`（contained） |
+| `kaulaAttributeColon` | `Delimiter` | 属性中的 `:`（contained） |
+| `kaulaOperator` | `Operator` | `==`、`!=`、`<=`、`>=`、`&&`、`||`、`<<`、`>>`、`=>`、`->`、`::`、`<`、`>`、`&`、`^`、`+`、`-`、`*`、`/`、`%`、`=`、`$`、`@`、`?`、`.`、`!` |
 | `kaulaPunctuation` | `Delimiter` | `;`、`,`、`:` |
-| `kaulaFunctionDecl` | `Function` | 函数声明名 |
-| `kaulaFunctionCall` | `Function` | 函数调用名 |
 | `kaulaImport` | `Include` | `import` 后的模块路径 |
-| `kaulaModuleAccess` | `Include` | `std.io`、`std.string` 等标准库模块路径 |
+| `kaulaModuleAccess` | `Include` | `std.` 后的标准库模块：`io`、`string`、`memory`、`format`、`container`、`math`、`time`、`system`、`vo`、`prefix`、`task`、`concurrent`、`error`、`base`、`windows`、`syscall`、`async`、`i18n`、`gui`、`web`、`json`、`crypto`、`net`、`obj`、`logging`、`testing`、`toml`、`xml` |
 | `kaulaVarDecl` | `Identifier` | 类型声明后的变量名 |
 | `kaulaExternDecl` | `Identifier` | `extern` 声明的符号名 |
+| `kaulaFunctionParams` | （transparent） | 函数参数区域 `(...)`，matchgroup 为 `kaulaParens` |
+| `kaulaParens` | `Delimiter` | 函数参数区域的 `(` 与 `)` |
+| `kaulaFunctionDecl` | `Function` | 函数声明名 |
+| `kaulaFunctionCall` | `Function` | 函数调用名 |
+
+### 其他设置
+
+- `syntax case match`：大小写敏感匹配
+- `setlocal iskeyword+=_`：将下划线纳入关键词字符
 
 ### 折叠
 
@@ -63,8 +78,9 @@ Kaula Vim 插件为 `.kl` 文件提供基础语言支持。所有功能基于 Ka
 |---|---|
 | 上一行以 `{` 或 `->` 结尾 | 增加一级缩进 |
 | 当前行以 `}` 开头 | 减少一级缩进 |
-| 当前行以 `else` / `case` / `default` 开头 | 与对应的 `if` / `switch` 对齐 |
-| 上一行是 `else:` / `case:` / `default:` / `} else {` | 增加一级缩进 |
+| 当前行以 `else` / `case` / `default` 开头 | 减少一级缩进（与对应的 `if` / `switch` 对齐） |
+| 上一行以 `else:` / `case:` / `default:` 结尾，或以 `else {` / `case {` / `default {` 结尾 | 增加一级缩进 |
+| 上一行为 `} else {` | 增加一级缩进 |
 | 上一行有未闭合的 `(` 或 `[` | 增加一级缩进 |
 | 当前行以 `)` 或 `]` 开头 | 减少一级缩进 |
 
@@ -77,17 +93,3 @@ Kaula Vim 插件为 `.kl` 文件提供基础语言支持。所有功能基于 Ka
 - `O`（在上方新开一行）
 - `e`（输入完 `else`、`case`、`default` 的 `e` 时）
 - `!^F`（`Ctrl+F`，插入模式强制重新缩进）
-
-## 4. 高级语言服务
-
-插件提供基础编辑体验。高级语言服务能力（智能补全、类型提示、诊断、定义跳转等）推荐配合外部工具补齐：
-
-| 能力 | 推荐工具 |
-|---|---|
-| 智能补全 / 类型提示 | LSP 客户端（如 `coc.nvim`、`nvim-lspconfig`） |
-| 编译器诊断 | ALE、Syntastic 或 LSP 诊断 |
-| 定义跳转 / 引用查找 | `ctags`、`gtags` 或 LSP |
-| 代码格式化 | `kaulafmt`（可配置 `formatprg`） |
-| 编译 / 运行 | `makeprg` + `:make` |
-
-详见 [04 — 架构与开发](04-architecture.md)。
