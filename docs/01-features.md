@@ -23,7 +23,7 @@ Kaula Vim 插件为 `.kl` 文件提供基础语言支持。所有功能基于 Ka
 |---|---|---|
 | `kaulaBlock` | （无，transparent） | `{ ... }` 块折叠区域 |
 | `kaulaConditional` | `Conditional` | `if`、`else`、`switch`、`case`、`default`、`match` |
-| `kaulaRepeat` | `Repeat` | `while`、`for`、`in` |
+| `kaulaRepeat` | `Repeat` | `while`、`for` |
 | `kaulaStatement` | `Statement` | `return`、`break`、`continue` |
 | `kaulaDeclaration` | `Keyword` | `fn`、`struct`、`class`、`interface`、`implements`、`constructor`、`type`、`auto`、`enum`、`static`、`const` |
 | `kaulaModifier` | `Keyword` | `pub`、`import`、`export`、`package`、`self`、`nonlocal`、`extern` |

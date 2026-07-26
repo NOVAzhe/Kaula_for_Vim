@@ -112,7 +112,7 @@ endfunction
 - **大小写匹配**：`syntax case match`，大小写敏感
 - **关键词字符**：`setlocal iskeyword+=_`，将下划线纳入关键词字符
 - **折叠**：`kaulaBlock` 是覆盖 `{ ... }` 的 `transparent` 折叠区域
-- **关键字组**：`kaulaConditional` / `kaulaRepeat`（含 `for`-`in`）/ `kaulaStatement` / `kaulaDeclaration` / `kaulaModifier` / `kaulaSOR` / `kaulaOther`
+- **关键字组**：`kaulaConditional` / `kaulaRepeat` / `kaulaStatement` / `kaulaDeclaration` / `kaulaModifier` / `kaulaSOR` / `kaulaOther`
 - **类型组**：`kaulaType`（基础类型）与 `kaulaSupportType`（i8–i64 等定宽整数和 Kaula 类型别名）
 - **内置函数**：`kaulaBuiltin`，链接到 `Function`
 - **常量**：`kaulaConstant`（`true`、`false`、`null`），链接到 `Constant`

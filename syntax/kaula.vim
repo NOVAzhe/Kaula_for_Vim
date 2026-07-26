@@ -16,7 +16,7 @@ syntax region kaulaBlock start="{" end="}" fold transparent
 
 " ---- Keywords ----
 syntax keyword kaulaConditional if else switch case default match
-syntax keyword kaulaRepeat while for in
+syntax keyword kaulaRepeat while for
 syntax keyword kaulaStatement return break continue
 
 syntax keyword kaulaDeclaration fn struct class interface implements
